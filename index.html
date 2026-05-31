@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ici-ensemble</title>
+    <style>
+
+    @font-face {
+    font-family: 'sansVF';
+    src: url(fonts/BBBDMSansVF.ttf) format('truetype');
+}
+
+    @font-face {
+    font-family: 'readMEitalic';
+    src: url(fonts/BBBReadMeItalicVF.ttf) format('truetype');
+}
+
+    @font-face {
+    font-family: 'readME';
+    src: url(fonts/BBBReadMeVF.ttf) format('truetype');
+}
+
+*, *::before, *::after { box-sizing: border-box; } body { line-height: 1.45; -webkit-font-smoothing: antialiased; } img, picture, video, canvas, svg { display: block; height: auto; max-width: 100%; } input, button, textarea, select { font: inherit; margin: 0; } iframe { border: 0; }
+
+:root {
+  --navwidth: 525px;
+}
+/* activation de “scroll snap” */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+html {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+}
+
+/* “smooth” scroll */
+html { scroll-behavior: smooth; }
+
+article {
+  /* oblligatoire pour “scroll snap” */
+  scroll-snap-align: start;
+
+  /* mise en page, couleur… */
+  background: var(--color, #000);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  background-color: #ffffff;
+  border: 2px solid #000000;
+}
+
+/* nav verticale */
+nav {
+  position: fixed;
+  width: var(--navwidth);
+  right: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+nav a {
+  flex: 1;
+  background: var(--color, #000);
+  border: 2px solid #000000;
+}
+
+ /* --- 1. STYLES DE BASE --- */
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  background-color: #000000;
+  font-family: sans-serif;
+}
+
+h1 {
+  font-family:'readMEitalic';
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+h2 {
+  font-family:'readMEitalic';
+  font-size: clamp(0.5rem, 1.7vw, 1.5rem);
+  font-weight: 800;
+}
+
+p {
+  font-family:'sansVF';
+  font-size: clamp(0.750rem, calc(0.682rem + 0.341vw), 0.938rem);
+  font-weight: 50;
+}
+
+/* --- 2. LA MISE EN PAGE --- */
+.revealed-page {
+  display: block;
+  height: 4000px;
+  width: 78.7%;
+  background-color: #bababa;
+  border: 2px solid #0E0E0E;
+  margin-top: -38px;
+}
+
+.custom-layout {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 3px;
+  margin-left: 165px;
+  padding-top: 25px;
+  padding-left: 40px;
+  padding-right: 50px;
+  max-width: 80%;
+}
+
+.text-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 428px;
+  width: 320px; /* Largeur fixe pour maintenir la mise en page */
+  text-align: left;
+  margin-top: -33px;
+  visibility: hidden; /* Rend le texte invisible sans supprimer l'espace */
+}
+
+.text-block a {
+  font-family: 'readMEitalic';
+  font-style: italic;
+}
+
+.visual-column {
+  width: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.mac-window {
+  width: 100%;
+  height: 400px;
+  background-color: #ffffff;
+  border-radius: 15px;
+  border: 2px solid #0E0E0E;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mac-header {
+  height: 30px;
+  display: flex;
+  font-family:'sansVF';
+  font-weight: 100;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2px solid #0E0E0E;
+  font-size: 16px;
+}
+
+#simCanvas, #mosaicCanvas {
+  flex-grow: 1;
+  width: 100%;
+  background-color: #1a1a1a; /* Tu peux mettre #ffffff si tu préfères un fond blanc pour la mosaïque */
+}
+
+/* WRAPPER IMAGES */
+.images-wrapper {
+  display: flex;
+  width: 100%;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.images-wrapper img {
+  width: 100%;
+  height: auto;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  background-color: #ffffff;
+  cursor: url('jsp1.svg'), pointer !important;
+}
+
+/* Classe ajoutée dynamiquement quand l'audio joue */
+.images-wrapper img.playing {
+  cursor: url('jsp2.svg'), pointer !important;
+}
+
+.caption {
+  display: block;
+  margin-top: 5px;
+  font-family: 'readMEitalic';
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.control-group {
+    font-family:'sansVF';
+    font-weight: 100;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 2px solid #0E0E0E;
+    font-size: 16px;
+    padding-left: 10px;
+}
+
+/* --- NOUVEAUX STYLES POUR LES DÉGRADÉS --- */
+
+/* Base commune pour les calques de fond */
+.bg-grad {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    transition: opacity 0.1s ease-out; /* Rend le suivi de la souris plus fluide */
+    z-index: 1;
+}
+
+/* Définition des 3 dégradés (J'ai réutilisé les codes couleurs de votre thème quand c'était possible) */
+.grad1 { background: linear-gradient(0deg, #cbc9c9 20%, #f6b5b3 51%, #f4aacc 100%); opacity: 1; } /* Jaune & Bleu */
+.grad2 { background: linear-gradient(0deg, #cbc9c9 20%, #ecda65 51%, #ffe63d 100%); opacity: 1; } /* Rouge & Vert */
+.grad3 { background: linear-gradient(0deg, #cbc9c9 20%, #abd3a0 51%, #94ceba 100%); opacity: 1; } /* Gris & Rose */
+
+/* --- 3. TRANSITION INITIALE --- */
+.initial-layer {
+    background-color: transparent !important;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
+}
+
+.initial-layer.active {
+    transform: translateX(-100%);
+}
+
+.main-content h1 {
+    color: #ffe53d;
+    margin-bottom: 20px;
+    -webkit-text-stroke: 1px black;
+}
+
+.transition-btn {
+    background: #cbc9c9;
+    box-shadow: 4px 2px 0px 0px rgba(0, 0, 0, 1);
+    color: rgb(0, 0, 0);
+    border: 1px solid rgb(0, 0, 0);
+    border-radius: 15px;
+    cursor: pointer;
+    /* Garde la transition pour que l'effet soit fluide quand la souris entre et sort */
+    transition: all 0.1s ease-in-out; 
+}
+
+/* MODIFICATION : On utilise :hover à la place de :active */
+.transition-btn:hover {
+    /* L'ombre se rétracte au survol */
+    box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 1);
+    /* Le bouton se déplace pour simuler l'enfoncement */
+    transform: translate(4px, 2px); 
+}
+
+.transition-btn p {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.side-panel {
+    position: fixed;
+    top: 0; right: -300px;
+    width: 500px; height: 100%;
+    background: #0e0e0e; 
+    color: white;
+    padding-top: 10px;
+    padding-left: 40px;
+    padding-right: 40px;
+    transition: right 1.2s cubic-bezier(0.85, 0, 0.15, 1);
+    z-index: 90;
+    overflow-y: auto; /* Ligne ajoutée pour pouvoir faire défiler le panneau */
+}
+
+.side-panel h2 {
+    color: #8fd6bd;
+}
+
+.side-panel.active {
+    right: 0;
+}
+
+/* --- AJOUTS POUR L'EFFET AU SURVOL --- */
+.img-item-before {
+  flex: 4;  
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.img-item-after {
+  flex: 5;  
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.images-wrapper img {
+  width: 100%;
+  height: auto;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  background-color: #ffffff;
+  cursor: url('jsp1.svg'), pointer !important;
+  transition: filter 0.4s ease;
+}
+
+.img-item-before:hover img, 
+.img-item-after:hover img {
+  filter: brightness(20%);
+}
+
+.hover-hint {
+  position: absolute;
+  top: 30%;
+  left: 20px;
+  color: white;
+  font-family: 'readMEitalic', sans-serif;
+  font-weight: bold;
+  max-width: 150px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.4s ease;
+  z-index: 10;
+  line-height: 1.2;
+}
+
+.img-item-before .hover-hint {
+  font-size: 0.8rem;
+}
+
+.img-item-after .hover-hint {
+  font-size: 1.5rem;
+  max-width: 200px;
+}
+
+.img-item-before:hover .hover-hint,
+.img-item-after:hover .hover-hint {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Transition pour le changement de texte et de titre */
+.side-panel h2 {
+    transition: opacity 0.5s ease-in-out, color 0.5s ease-in-out;
+    opacity: 1;
+}
+.side-panel p {
+    transition: opacity 0.5s ease-in-out, color 0.5s ease-in-out;
+    opacity: 1;
+    color: white; /* Couleur initiale */
+}
+.side-panel p.fade-out, .side-panel h2.fade-out {
+    opacity: 0;
+}
+
+/* --- AJOUTS POUR LA TROISIÈME FENÊTRE (DRAG & DROP) --- */
+.draggable-container {
+    position: relative;
+    flex-grow: 1;
+    background-color: #ffffff;
+    overflow: hidden;
+    padding: 5px;
+}
+
+.draggable-img {
+    position: absolute;
+    height: auto;
+    cursor: grab;
+    border: none; /* Suppression des bords */
+    z-index: 10;
+    -webkit-user-drag: none;
+    user-select: none;
+    /* On garde une zone invisible autour pour "pousser" les lettres avant de les toucher */
+    pointer-events: auto;
+}
+
+.background-text {
+    font-family: 'sansVF', sans-serif;
+    font-size: 10px;
+    color: #555555;
+    line-height: 1.6;
+    text-align: justify;
+    user-select: none;
+    margin: 0;
+}
+
+/* Style pour chaque caractère individuel */
+.char {
+    display: inline-block; /* Nécessaire pour appliquer un transform */
+    white-space: pre;     /* Garde les espaces */
+    transition: transform 0.2s ease-out; /* Fluidité du mouvement */
+}
+.draggable-img:active {
+    cursor: grabbing;
+    z-index: 100; /* Passe au premier plan quand on clique dessus */
+}
+
+/* --- STYLE CADAVRE EXQUIS --- */
+.cadavre-container {
+    position: relative;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: #eee;
+}
+
+.cadavre-background {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url('img/random1.png'); /* Fond initial */
+    background-size: cover;
+    background-position: center;
+    z-index: 1;
+}
+
+.cadavre-rows {
+    position: relative;
+    z-index: 2; /* Passe au dessus du fond */
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.row-img {
+    width: 100%;
+    height: 33.33%; /* Divise la fenêtre en 3 parts égales */
+    object-fit: cover; /* Pour que les portraits ne soient pas déformés */
+    border: none !important; /* On enlève les bordures par défaut des img */
+    background: transparent !important;
+}
+
+.cadavre-controls {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cadavre-btn {
+    background-color: #ffffff;
+    border: 2px solid #000;
+    padding: 8px 12px;
+    font-family: 'sansVF', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    /*box-shadow: 3px 3px 0px #000;*/
+    transition: transform 0.1s;
+}
+
+.cadavre-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #000;
+}
+
+.section_dasso {
+  position: relative;
+}
+
+.texture-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  opacity: 10%;
+  z-index: 9999;
+}
+
+/* Cette classe ciblera UNIQUEMENT le titre Bienvenue quand elle sera activée */
+.side-panel h2.welcome-title {
+    font-size: 2.8rem;
+}
+
+/* --- ACCENTUATION DU BOUTON TÉLÉCHARGEMENT (FLEUR) --- */
+.download-container {
+    padding-left: 430px; /* Reprend l'alignement de ton ancien texte */
+    margin-top: 30px;
+}
+
+.download-fleur {
+    /* Sécurité : On force l'annulation de tes styles globaux "img" */
+    width: 120px !important; 
+    height: auto !important;
+    background-color: transparent !important;
+    border: none !important;
+    cursor: pointer;
+    
+    /* Animation fluide au survol */
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.download-fleur:hover {
+    /* La fleur grossit légèrement et tourne un poil au survol */
+    transform: scale(1.15) rotate(12deg);
+}
+
+</style>
+</head>
+<body>
+<div class="section_dasso">
+  <img class="texture-overlay" src="img/Texturelabs_Paper_340L.jpg" alt="">
+  <div class="content">
+
+<div id="initialLayer" class="initial-layer">
+  <div class="bg-grad grad1"></div>
+  <div class="bg-grad grad2"></div>
+  <div class="bg-grad grad3"></div>
+
+  <div class="main-content" style="text-align: center; position: relative; z-index: 2;">
+    <h1>ici-ensemble</h1>
+    <button id="transitionBtn" class="transition-btn"><p>&nbsp;&nbsp;explorer &rarr;&nbsp;&nbsp;</p></button>
+  </div>
+</div>
+
+<audio id="monAudio" src="votre-audio.mp3" preload="auto"></audio>
+
+<article style="--color: #003824; height: 143.5vh;">
+    <div id="revealedPage" class="revealed-page">
+    <p style="color: #bababa; font-size: 10px;">jsp</p>
+    <h1 style="padding-left: 100px; padding-top: 110px;">Bienvenue ! <br>Tu te demandes où tu es ?</h1>
+    <p style="padding-left: 210px; padding-right: 390px; font-size: 17px;">Sur un site dont le but est de mettre en parallèle et en opposition des communications polémiques avec des affiches plus pertinentes réalisées par notre collectif. Cette comparaison se fait via un avant / après avec des explications sur le contexte qui a mené à la création de ces supports. Tout cela, accompagné de fenêtres interactives avec un site conçu pour être accessible (forts contrastes visuels, possibilité de lire ou d’écouter et écriture inclusive) et inclure un maximum de personnes. Le tout pour une expérience ludique autour d’une notion comme l’inclusivité; et d’un projet : ici-ensemble. L'objectif étant d’aiguiser l’esprit critique et de prendre conscience des discriminations qui peuvent perdurer grâce à ces différentes communications problématiques, avec lesquelles nous nous battons continuellement.
+</p>
+    </div>
+</article>
+
+<article style="--color: #8fd6bd; height: 143.5vh;">
+    <div class="revealed-page">
+        <p style="color: #bababa; font-size: 10px;">Générateur de Mosaïque</p>
+        <section class="custom-layout">
+            <div class="visual-column">
+                <div class="mac-window">
+                    <div class="mac-header" style="background-color: #8fd6bd;"><div class="mac-title">Mosaïque Interactive</div></div>
+                    <div class="controls">
+                        <div class="control-group">
+                            <span class="group-label">NETTETÉ :</span>
+                            <input type="range" id="jsSliderColor" min="0" max="255" value="127" style="flex-grow: 1;">
+                        </div>
+                        <div class="control-group">
+                            <span class="group-label">RÉSOLUTION :</span>
+                            <input type="range" id="jsSliderRes" min="10" max="80" value="40" style="flex-grow: 1;">
+                            <span class="group-label" style="margin-left:10px;">PHOTOS :</span>
+                            <input type="range" id="jsSliderCount" min="1" max="9" value="9" style="width: 60px;">
+                        </div>
+                    </div>
+                    <canvas id="mosaicCanvas"></canvas>
+                </div>
+<div class="images-wrapper">
+    <div class="img-item-before">
+        <span class="hover-hint">Cliquez pour écouter l'explication ;)</span>
+        <img src="img/les-situations-changent-les-modes-de-protection-aussi-dd76490dad34b452.jpg">
+        <span class="caption">avant</span>
+    </div>
+    <div class="img-item-after">
+        <span class="hover-hint">Cliquez pour écouter l'explication ;)</span>
+        <img src="img/vih.png">
+        <span class="caption">après</span>
+    </div>
+</div>
+            </div>
+            <div class="text-block"></div>
+        </section>
+    </div>
+</article>
+
+<article style="--color: #ffe53d; height: 143.5vh;">
+    <div id="revealedPage" class="revealed-page">
+    <p style="color: #bababa; font-size: 10px;">jsp</p>
+    <section class="custom-layout">
+        
+        <div class="visual-column">
+<div class="mac-window">
+    <div class="mac-header" style="background-color: #ffe53d;">
+        <div class="mac-title">Les conséquences de l'Intelligence Artificielle</div>
+    </div>
+    <div class="draggable-container">
+        <p id="wrap-text" class="background-text"></p>
+        
+        <img src="img/pic1.png" class="draggable-img" alt="Image 1"style="width: 80px;">
+        <img src="img/pic3.png" class="draggable-img" alt="Image 3"style="width: 100px;">
+        <img src="img/pic2.png" class="draggable-img" alt="Image 2"style="width: 125px;">
+        <img src="img/pic4.png" class="draggable-img" alt="Image 4"style="width: 140px;">
+    </div>
+</div>
+
+            <div class="images-wrapper">
+                <div class="img-item-before">
+                    <span class="hover-hint">Cliquez pour écouter l'explication ;)</span>
+                    <img src="img/4e09178b-d31d-4c3b-b44b-585afc8aed75.jpg" alt="Avant">
+                    <span class="caption">avant</span>
+                </div>
+
+                <div class="img-item-after">
+                    <span class="hover-hint">Cliquez pour écouter l'explication ;)</span>
+                    <img src="img/ia.png" alt="Après">
+                    <span class="caption">après</span>
+                    <p style="color: #bababa;">jsp</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-block">
+            </div>
+        
+    </section>
+    </div>
+</article>
+
+<article style="--color: #ffa8d8; height: 143.5vh;">
+    <div class="revealed-page">
+            <p style="color: #bababa; font-size: 5px;">jsp</p>
+        <p style="color: #bababa; font-size: 10px;">Simulation Démographique</p>
+        <section class="custom-layout">
+            <div class="visual-column">
+                <div class="mac-window">
+                    <div class="mac-header" style="background-color: #ffa8d8;"><div class="mac-title">Béziers 2020 (INSEE)</div></div>
+                    <div class="controls">
+                        <div class="control-group">
+                            <span class="group-label">Statut :</span>
+                            <label><input type="checkbox" id="checkImm"> Immigrés</label>
+                            <label><input type="checkbox" id="checkNonImm"> Non-immigrés</label>
+                        </div>
+                        <div class="control-group">
+                            <span class="group-label">Genre :</span>
+                            <label><input type="checkbox" id="checkH"> Hommes</label>
+                            <label><input type="checkbox" id="checkF"> Femmes</label>
+                        </div>
+                    </div>
+                    <canvas id="simCanvas"></canvas>
+                </div>
+<div class="images-wrapper">
+    <div class="img-item-before">
+        <span class="hover-hint">Cliquez pour écouter l'explication ;)</span>
+        <img src="img/bézier_migrants.jpg">
+        <span class="caption">avant</span>
+    </div>
+    <div class="img-item-after">
+        <span class="hover-hint">Cliquez pour écouter l'explication ;)</span>
+        <img src="img/bézier_migrants_ops_1.png">
+        <span class="caption">après</span>
+    </div>
+</div>
+            </div>
+            <div class="text-block"></div>
+        </section>
+    </div>
+</article>
+
+<article style="--color: #65013a; height: 143.5vh;">
+    <div id="revealedPage" class="revealed-page">
+    <p style="color: #bababa; font-size: 10px;">jsp</p>
+    <h1 style="padding-left: 100px; padding-top: 110px; font-size: 30px;">Tu veux pouvoir télécharger les affiches ?<br>Cliques juste ici :</h1>
+    <div class="download-container">
+    <a id="downloadLink" href="img/affiches-ici-ensemble.pdf" download="affiches-ici-ensemble.pdf">
+        <img class="download-fleur" src="img/fleur.svg" alt="Télécharger les affiches">
+    </a>
+</div>
+    </div>
+</article>
+
+<script src="js/scripts.js"></script>
+
+<div id="sidePanel" class="side-panel">
+    <h2>je suis où ?</h2>
+    <p>Sur un site dont l'objectif est d’avoir, dans un premier temps, du recul sur sa ville et de comprendre quelles dynamiques peuvent être présentes et à quoi peut ressembler la démographie et la constitution de celle-ci, de manière évolutive, avec des tendances qui peuvent varier d’une ville à l’autre. Le but étant aussi de faire participer activement les habitants à un projet collectif, tout en leur montrant comment les données peuvent être représentées de différentes façons et comment elles peuvent être manipulées via plusieurs procédés. Le tout de manière immersive avec des éléments interactifs et participatifs.</p>
+    
+</div>
+    
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Variables globales d'optimisation
+    let isDragWindowVisible = false;
+    let simRunning = false;
+
+    // 1. BOUTON EXPLORER (TRANSITION INITIALE)
+    const btn = document.getElementById('transitionBtn');
+    if (btn) btn.addEventListener('click', () => {
+        document.getElementById('initialLayer').classList.add('active');
+        document.getElementById('sidePanel').classList.add('active');
+    });
+
+    // --- NOUVEAU : LOGIQUE FOND DÉGRADÉ DYNAMIQUE ---
+    const initialLayer = document.getElementById('initialLayer');
+    const grad2 = document.querySelector('.grad2');
+    const grad3 = document.querySelector('.grad3');
+
+    if (initialLayer && grad2 && grad3) {
+        initialLayer.addEventListener('mousemove', (e) => {
+            // Position X de la souris normalisée entre 0 (tout à gauche) et 1 (tout à droite)
+            const x = e.clientX / window.innerWidth;
+            
+            let op2 = 0;
+            let op3 = 0;
+
+            if (x < 0.5) {
+                // De 0% à 50% de l'écran : on passe du Jaune/Bleu au Rouge/Vert
+                op2 = x * 2; // L'opacité passe de 0 à 1
+                op3 = 0;
+            } else {
+                // De 50% à 100% de l'écran : on passe du Rouge/Vert au Gris/Rose
+                op2 = 1 - ((x - 0.5) * 2); // L'opacité passe de 1 à 0
+                op3 = (x - 0.5) * 2;       // L'opacité passe de 0 à 1
+            }
+
+            // Application dynamique
+            grad2.style.opacity = op2;
+            grad3.style.opacity = op3;
+        });
+    }
+
+    // 2. LOGIQUE FENÊTRE 1 (POINTS / DÉMOGRAPHIE)
+    const simCanvas = document.getElementById('simCanvas');
+    let loop = () => {}; // Déclaration par défaut pour éviter les erreurs de scope
+
+    if (simCanvas) {
+        const sCtx = simCanvas.getContext('2d');
+        let sW, sH;
+        const resSim = () => { 
+            sW = simCanvas.width = simCanvas.clientWidth; 
+            sH = simCanvas.height = simCanvas.clientHeight; 
+        };
+        window.addEventListener('resize', resSim); 
+        resSim();
+
+        const inputs = { 
+            imm: document.getElementById('checkImm'), 
+            non: document.getElementById('checkNonImm'), 
+            h: document.getElementById('checkH'), 
+            f: document.getElementById('checkF') 
+        };
+
+        class P {
+            constructor(s, g) { 
+                this.s=s; this.g=g; 
+                this.hx=Math.random()*sW; this.hy=Math.random()*sH; 
+                this.x=this.hx; this.y=this.hy; 
+                this.vx=0; this.vy=0; this.a=1; 
+            }
+            update() {
+                let tA = 1;
+                if (inputs.imm && inputs.non && inputs.h && inputs.f) {
+                    if (inputs.imm.checked || inputs.non.checked || inputs.h.checked || inputs.f.checked) {
+                        let mS = (inputs.imm.checked || inputs.non.checked) ? ((inputs.imm.checked && this.s==='i') || (inputs.non.checked && this.s==='n')) : true;
+                        let mG = (inputs.h.checked || inputs.f.checked) ? ((inputs.h.checked && this.g==='h') || (inputs.f.checked && this.g==='f')) : true;
+                        tA = (mS && mG) ? 1 : 0.05;
+                    }
+                }
+                this.a += (tA - this.a) * 0.1;
+                this.vx += (Math.random()-0.5)*0.2 + (this.hx - this.x)*0.006;
+                this.vy += (Math.random()-0.5)*0.2 + (this.hy - this.y)*0.006;
+                this.vx *= 0.8; this.vy *= 0.8; this.x += this.vx; this.y += this.vy;
+            }
+            draw() { 
+                sCtx.fillStyle = `rgba(255, 229, 61, ${this.a})`; 
+                sCtx.beginPath(); sCtx.arc(this.x, this.y, 3, 0, Math.PI*2); 
+                sCtx.fill(); 
+            }
+        }
+        const pts = []; 
+        for(let i=0; i<400; i++) pts.push(new P(i<100?'i':'n', i%2?'h':'f'));
+        
+        loop = () => { 
+            if (!simRunning) return; // Si c'est sur false, la boucle s'arrête net
+            sCtx.fillStyle = 'rgba(26,26,26,0.3)'; 
+            sCtx.fillRect(0,0,sW,sH); 
+            pts.forEach(p=>{p.update();p.draw();}); 
+            requestAnimationFrame(loop); 
+        };
+        // On ne lance plus loop() ici au démarrage
+    }
+
+    // 3. LOGIQUE FENÊTRE 2 (MOSAÏQUE INTERACTIVE)
+    const mCanvas = document.getElementById('mosaicCanvas');
+    if (mCanvas) {
+        const mCtx = mCanvas.getContext('2d', { willReadFrequently: true });
+        const sColor = document.getElementById('jsSliderColor'), 
+              sRes = document.getElementById('jsSliderRes'), 
+              sCount = document.getElementById('jsSliderCount');
+        let sourceImages = [], targetImg = new Image(), sortedSources = [];
+        
+        const loadImg = (src) => new Promise((res) => { 
+            const img = new Image(); 
+            img.onload = () => res(img); 
+            img.src = src; 
+        });
+
+        async function initMosaic() {
+            const imgPaths = ['img/image1.png', 'img/image2.png', 'img/image3.png', 'img/image4.png', 'img/image5.png', 'img/image6.png', 'img/image7.png', 'img/image8.png', 'img/image9.png'];
+            sourceImages = await Promise.all(imgPaths.map(p => loadImg(p)));
+            targetImg = await loadImg('img/image_finale.png');
+            
+            sortedSources = sourceImages.map(img => {
+                const c = document.createElement('canvas'); const x = c.getContext('2d');
+                c.width = c.height = 20; x.drawImage(img,0,0,20,20);
+                const d = x.getImageData(0,0,20,20).data; let b = 0;
+                for(let i=0; i<d.length; i+=4) b += (d[i]+d[i+1]+d[i+2])/3;
+                return { img, b: b/(d.length/4) };
+            }).sort((a,b) => a.b - b.b);
+
+            const resM = () => { mCanvas.width = mCanvas.clientWidth; mCanvas.height = mCanvas.clientHeight; renderMosaic(); };
+            window.addEventListener('resize', resM); resM();
+            [sColor, sRes, sCount].forEach(s => s.addEventListener('input', renderMosaic));
+        }
+
+        function renderMosaic() {
+            if (!targetImg.complete || sortedSources.length === 0) return;
+            const res = parseInt(sRes.value), alpha = parseInt(sColor.value)/255, num = parseInt(sCount.value);
+            const w = mCanvas.width / res, h = mCanvas.height / res;
+            const current = []; 
+            for(let i=0; i<num; i++) current.push(sortedSources[Math.floor((i/num)*sortedSources.length)]);
+            
+            mCtx.clearRect(0,0,mCanvas.width, mCanvas.height);
+            const off = document.createElement('canvas'); off.width = mCanvas.width; off.height = mCanvas.height;
+            const oCtx = off.getContext('2d'); oCtx.drawImage(targetImg, 0, 0, mCanvas.width, mCanvas.height);
+            
+            for(let y=0; y<res; y++) {
+                for(let x=0; x<res; x++) {
+                    const px = Math.floor(x*w), py = Math.floor(y*h);
+                    const d = oCtx.getImageData(px + Math.floor(w/2), py + Math.floor(h/2), 1, 1).data;
+                    const br = (d[0]+d[1]+d[2])/3;
+                    const imgObj = current[Math.floor((br/255.1)*current.length)];
+                    mCtx.drawImage(imgObj.img, px, py, w, h);
+                    mCtx.fillStyle = `rgba(${d[0]},${d[1]},${d[2]},${alpha})`;
+                    mCtx.fillRect(px, py, w, h);
+                }
+            }
+        }
+        initMosaic();
+    }
+
+    // 4. HABILLAGE TEXTE & DRAG (FENÊTRE 3)
+    const textContainer = document.getElementById('wrap-text');
+    const draggables = document.querySelectorAll('.draggable-img');
+    const dragArea = document.querySelector('.draggable-container');
+
+    if (textContainer && dragArea) {
+        const lorem = "Délégation de la réflexion à l’IA - Baisse de l’esprit critique - Perte de compétences - Automatisation de tâches - Pression à la productivité - moins de postes humains - Interaction avec des IA plutôt qu’avec des humains - Substitution des relations humaines dans certains contextes - Génération massive de fake news, deepfakes - Influence politique ou sociale à grande échelle - Difficulté à distinguer le vrai du faux - Travail caché et précaire / exploitation humaine - IA développée surtout par des grandes puissances / entreprises - Données souvent extraites sans consentement - Reproduction des discriminations - Responsabilité floue - Zones grises juridiques importantes - Anxiété liée à la perte d’emploi - Consommation énergétique massive - énorme pollution environnementale et numérique - Délégation de la réflexion à l’IA - Baisse de l’esprit critique - Perte de compétences - Automatisation de tâches - Pression à la productivité - moins de postes humains - Interaction avec des IA plutôt qu’avec des humains - Substitution des relations humaines dans certains contextes - Génération massive de fake news, deepfakes - Influence politique ou sociale à grande échelle - Difficulté à distinguer le vrai du faux - Travail caché et précaire / exploitation humaine - IA développée surtout par des grandes puissances / entreprises - Données souvent extraites sans consentement - Reproduction des discriminations - Responsabilité floue - Zones grises juridiques importantes - Anxiété liée à la perte d’emploi - Consommation énergétique massive - énorme pollution environnementale et numérique";
+        const fullText = (lorem + lorem).split("");
+        textContainer.innerHTML = fullText.map(char => `<span class="char">${char}</span>`).join("");
+        
+        const chars = document.querySelectorAll('.char');
+        let activeDrag = null;
+        let startX, startY;
+
+        draggables.forEach((img, i) => {
+            img.style.left = (30 + i * 100) + "px";
+            img.style.top = "50px";
+            
+            img.addEventListener('mousedown', (e) => {
+                activeDrag = img;
+                startX = e.clientX - img.offsetLeft;
+                startY = e.clientY - img.offsetTop;
+                draggables.forEach(d => d.style.zIndex = 10);
+                img.style.zIndex = 100;
+            });
+        });
+
+        const updateHabillage = () => {
+            const imgRects = Array.from(draggables).map(img => {
+                const r = img.getBoundingClientRect();
+                return { left: r.left - 15, right: r.right + 15, top: r.top - 15, bottom: r.bottom + 15 };
+            });
+
+            chars.forEach(char => {
+                const cRect = char.getBoundingClientRect();
+                const cx = cRect.left + cRect.width / 2;
+                const cy = cRect.top + cRect.height / 2;
+                let pushX = 0;
+
+                imgRects.forEach(img => {
+                    if (cx > img.left && cx < img.right && cy > img.top && cy < img.bottom) {
+                        const distToLeft = cx - img.left;
+                        const distToRight = img.right - cx;
+                        pushX = distToLeft < distToRight ? -distToLeft - 5 : distToRight + 5;
+                    }
+                });
+                char.style.transform = `translateX(${pushX}px)`;
+            });
+        };
+
+        document.addEventListener('mousemove', (e) => {
+            if (!activeDrag || !isDragWindowVisible) return; // Sécurité de performance ajoutée ici
+            activeDrag.style.left = (e.clientX - startX) + "px";
+            activeDrag.style.top = (e.clientY - startY) + "px";
+            updateHabillage();
+        });
+
+        document.addEventListener('mouseup', () => { activeDrag = null; });
+        setTimeout(updateHabillage, 500);
+    }
+
+    // 5. LOGIQUE CADAVRE EXQUIS & FOND ALÉATOIRE (FENÊTRE 4)
+    const btnBg = document.getElementById('btnRandomBg');
+    const btnPortrait = document.getElementById('btnShufflePortrait');
+    const bgLayer = document.getElementById('cadavre-bg');
+    const imgA = document.getElementById('imgRowA');
+    const imgB = document.getElementById('imgRowB');
+    const imgC = document.getElementById('imgRowC');
+
+    if (btnBg && btnPortrait) {
+        // Changement du fond aléatoire
+        btnBg.addEventListener('click', () => {
+            const randomIndex = Math.floor(Math.random() * 3) + 1;
+            bgLayer.style.backgroundImage = `url('img/random${randomIndex}.png')`;
+        });
+
+        // Changement des rangées du portrait (Cadavre Exquis)
+        btnPortrait.addEventListener('click', () => {
+            const rA = Math.floor(Math.random() * 3) + 1;
+            const rB = Math.floor(Math.random() * 3) + 1;
+            const rC = Math.floor(Math.random() * 3) + 1;
+            
+            imgA.src = `img/portrait${rA}A.png`;
+            imgB.src = `img/portrait${rB}B.png`;
+            imgC.src = `img/portrait${rC}C.png`;
+        });
+    }
+
+    // 6. AUDIO & OBSERVATEUR DE SCROLL
+    const audio = document.getElementById('monAudio');
+    document.querySelectorAll('.images-wrapper img').forEach(img => {
+        img.addEventListener('click', () => { 
+            if(audio) audio.paused ? audio.play() : audio.pause(); 
+        });
+    });
+
+    const pTitle = document.querySelector('#sidePanel h2'), 
+          pText = document.querySelector('#sidePanel p'), 
+          arts = document.querySelectorAll('article');
+    
+    const data = [
+        { 
+            t: "", 
+            p: "", 
+            c: "#ffe53d" 
+        },
+        { t: "Tous•tes concerné•e•s", p: "En 2016, une campagne pour lutter contre la propagation du vih , pilotée par Santé publique France est lancée, <br>c’est une série de quatres affiches qui vise à promouvoir le dépistage régulier, l’usage du préservatif et les nouvelles stratégies de prévention comme la PrEP (prophylaxie pré-exposition). <br><br>On y voit des scènes intimes entre couples homosexuels, qui peuvent avoir des relations de plusieurs types (relation d’un soir, de longue durée etc). Le slogan étant le suivant : <br>« Les situations varient… Les modes de protection aussi » Cette approche déclenche une polémique nationale. Certaines associations et figures politiques dénoncent des images jugées choquantes, sont même censurées ppar certains maires, notamment parce qu’elles sont affichées dans l’espace public et qu’elles ne collent pas forcément avec l’idée que certains se font de la dynamique d’un couple ou d’une relation . <br><br>D’un côté, on casse les codes institutionnels et passe au dessus du tabou du sida avec des couples gay qui s’émancipent de la vision hétéro normée du couple. <br>Mais de l’autre on perpétue des stéréotypes et des idées préconçues sur le VIH. En effet, même si la majorité des personnes concernées sont des HSH (désigne les Hommes ayant des rapports Sexuels avec d’autres Hommes, indépendamment de leur orientation sexuelle déclarée), le VIH peut toucher tout le monde, encore faut-il qu'on soit dépisté•e. <br><br>D'ailleurs, petit rappel mais : le VIH est le virus qui infecte le système immunitaire, tandis que le sida est la phase avancée de l’infection lorsque le système immunitaire est gravement affaibli.<br><br>De 2012 à 2022, un total estimé de 76 396 nouveaux diagnostics de VIH a été signalé en France. Parmi ceux-ci, 30 183 (40 %) concernaient des hétérosexuels nés à l'étranger ; 25 836 (34 %) des HSH nés en France ; 12 813 (17 %) des hétérosexuels nés en France ; et 7 564 (10 %) des HSH nés à l'étranger. <br><br><br><img src='img/spf_hsh2.jpg' alt='Réponse' style='width: 100%; margin-top:10px; margin-bottom:10px; border-radius:5px;'><br><br>", c: "#8fd6bd" },
+        { t: "Les biais de l'IA", p: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exerciatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.", c: "#ffe53d" },
+        { t: "Retour sur Béziers", p: "En 2016, Robert Ménard, ancien journaliste proche du Front national et maire de Béziers depuis 2014 lança une nouvelle campagne d’affichage avec pour slogan : “Ça y est ils arrivent... Les migrants dans notre centre-ville ”. <br>Le slogan et la mention “l’État nous les impose” faisant référence à l’arrivée d’une quarantaine de migrants, dans le cadre de la répartition de demandeurs d’asile décidée au niveau national. <br>On y voit une foule d’hommes racisés, capuchés, au pied de la cathédrale dans une atmosphère lourde et anxiogène et une déformation de la perspective. <br>Face à cette campagne les réactions sont vives, par exemple l’association The Wagabonds avait fait appel au financement participatif pour réaliser une affiche contrant celle de Robert Ménard :<br><br><img src='img/reponse.jpg' alt='Réponse' style='width: 100%; margin-top:10px; margin-bottom:10px; border-radius:5px;'><br>ou encore comme peut en témoigner ce reportage :<br><iframe width='100%' height='250' src='//embed.francetv.fr/68670ac9d1474d4d5bae914421181430' title='Lecteur vidéo embed France télévisions' frameborder='0' scrolling='no' allowfullscreen style='margin-top:10px; border-radius:5px;'><br><br></iframe>", c: "#ffa8d8" },
+        { t: "", p: "", c: "#ffa8d8" }
+    ];
+
+    const obs = new IntersectionObserver((es) => {
+        es.forEach(e => {
+            if(e.isIntersecting) {
+                const i = Array.from(arts).indexOf(e.target);
+                
+                // 1. Mise à jour du texte latéral
+                if(i !== -1 && data[i]) { 
+                    pTitle.style.color = data[i].c; 
+                    pTitle.textContent = data[i].t; 
+                    pText.innerHTML = data[i].p; 
+                    
+                    // AJOUT : Si c'est le premier écran (index 0 = "Bienvenue !"), on applique la grande taille
+                    if (i === 0) {
+                        pTitle.classList.add('welcome-title');
+                    } else {
+                        // Sinon, on retire la classe pour que les autres titres reprennent leur taille normale
+                        pTitle.classList.remove('welcome-title');
+                    }
+                }
+
+                // 2. Gestion des performances
+                // Article 1 (Index 0) : Simulation de particules
+                if (i === 0) {
+                    if (typeof simRunning !== 'undefined' && !simRunning) {
+                        simRunning = true; 
+                        loop(); 
+                    }
+                } else {
+                    if (typeof simRunning !== 'undefined') simRunning = false; 
+                }
+
+                // Article 3 (Index 2) : Drag & drop texte
+                isDragWindowVisible = (i === 2);
+            }
+        });
+    }, { rootMargin: "-20% 0px -40% 0px", threshold: 0.1 });
+    
+    arts.forEach(a => obs.observe(a));
+
+    // 7. GESTION DU TÉLÉCHARGEMENT DE L'AFFICHE
+    const downloadLink = document.getElementById('downloadLink');
+    if (downloadLink) {
+        downloadLink.addEventListener('click', (e) => {
+            console.log("Le fichier affiches-ici-ensemble.pdf est en cours de téléchargement.");
+        });
+    }
+});
+
+</script>
+
+</body>
+</html>
